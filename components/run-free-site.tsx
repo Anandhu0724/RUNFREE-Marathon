@@ -43,11 +43,6 @@ export default function RunFreeSite() {
     if (error) throw error
     return (data ?? []) as Announcement[]
   })
-  const { data: participantCount } = useSWR<number>('participant-count', async () => {
-    const { count, error } = await supabase.from('runner_profiles').select('user_id', { count: 'exact', head: true })
-    if (error) throw error
-    return count ?? 0
-  })
   const { data: runners = [] } = useSWR<Runner[]>(userId && isAdmin ? ['runners', userId] : null, async () => {
     const { data, error } = await supabase.from('runner_profiles').select('user_id,full_name,phone,is_mbc,affiliation_kind').order('created_at', { ascending: false })
     if (error) throw error
@@ -64,9 +59,6 @@ export default function RunFreeSite() {
   useEffect(() => {
     const registration = new URLSearchParams(window.location.search).get('registration')
     if (registration === 'confirmed' || registration === 'confirmation-error') setRegistrationResult(registration)
-    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
-      void navigator.serviceWorker.register('/sw.js').catch(() => undefined)
-    }
     const captureInstallPrompt = (event: Event) => {
       event.preventDefault()
       setInstallPrompt(event as InstallPromptEvent)
@@ -202,7 +194,7 @@ export default function RunFreeSite() {
           <h1 className="hero-title"><img src="/run-free-hero-lockup.png" alt="Run Free — Marathon Against Substance Abuse" className="hero-lockup" /></h1>
           <p className="hero-tagline">One community. One route. A brighter tomorrow.</p>
           <div className="hero-actions"><a className="button button-dark" href="#register">Join the run <span>↗</span></a><a className="button button-light" href="#route">Explore the route</a></div>
-          <div className="hero-stats"><div><strong>12 JAN</strong><span>2027 · 2:30 PM flag-off</span></div><div><strong>5<span className="stat-unit">KM</span></strong><span>Kuttikkanam to MBCCET</span></div><div><strong>{participantCount ?? '—'}</strong><span>participants joined</span></div></div>
+          <div className="hero-stats"><div><strong>12 JAN</strong><span>2027 · 2:30 PM flag-off</span></div><div><strong>5<span className="stat-unit">KM</span></strong><span>Kuttikkanam to MBCCET</span></div></div>
         </div>
         <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /><div className="hero-wave" />
         <a className="scroll-cue" href="#why"><span /> SCROLL TO EXPLORE</a>

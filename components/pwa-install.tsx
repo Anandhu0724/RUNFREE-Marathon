@@ -13,9 +13,10 @@ export default function PWAInstall() {
   const [showBanner, setShowBanner] = useState(false)
 
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
       navigator.serviceWorker
         .register('/sw.js')
+        .then((registration) => registration.update())
         .catch(() => undefined)
     }
 
