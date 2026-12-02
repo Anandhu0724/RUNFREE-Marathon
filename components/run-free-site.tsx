@@ -195,7 +195,7 @@ export default function RunFreeSite() {
         <div className="hero-lines" />
         <div className="hero-content">
           <p className="eyebrow hero-eyebrow">MAR BASELIOS CHRISTIAN COLLEGE · IN ASSOCIATION WITH TOOFAN COMMANDOS</p>
-          <h1 className="hero-title"><img src="/run-free-hero-lockup.png" alt="Run Free — Marathon Against Substance Abuse" className="hero-lockup" /></h1>
+          <h1 className="hero-title"><span className="visually-hidden">RUN FREE 2027 — Against Substance Abuse</span><img src="/run-free-hero-lockup.png" alt="" className="hero-lockup" /></h1>
           <p className="hero-tagline">One community. One route. A brighter tomorrow.</p>
           <RunFreeCountdown />
           <RunFreeAccount user={user} />
