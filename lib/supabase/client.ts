@@ -11,6 +11,9 @@ const unavailableClient = {
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => undefined } } }),
     signInWithPassword: async () => ({ data: { user: null, session: null }, error: missingConfigurationError }),
     signUp: async () => ({ data: { user: null, session: null }, error: missingConfigurationError }),
+    resetPasswordForEmail: async () => ({ data: {}, error: missingConfigurationError }),
+    updateUser: async () => ({ data: { user: null }, error: missingConfigurationError }),
+    resend: async () => ({ data: {}, error: missingConfigurationError }),
     signOut: async () => ({ error: null }),
   },
   from: () => ({

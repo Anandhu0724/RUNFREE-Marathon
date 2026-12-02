@@ -1,5 +1,6 @@
 import 'leaflet/dist/leaflet.css'
 import type { Metadata, Viewport } from 'next'
+import Script from 'next/script'
 import PWAInstall from '@/components/pwa-install'
 import './globals.css'
 
@@ -48,6 +49,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <Script id="google-tag-bootstrap" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}
+        </Script>
+        <Script src="https://www.googletagmanager.com/gtm.js?id=GTM-W53BMRBF" strategy="beforeInteractive" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

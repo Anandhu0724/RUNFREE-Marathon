@@ -7,6 +7,8 @@ import type { FormEvent } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { MessageCircle, Phone } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import RunFreeCountdown from '@/components/run-free-countdown'
+import RunFreeAccount from '@/components/run-free-account'
 
 const RunFreeMap = dynamic(() => import('@/components/run-free-map'), { ssr: false, loading: () => <div className="map-loading">Loading route map…</div> })
 const departments = ['Civil Engineering', 'Mechanical Engineering', 'Electrical & Electronics Engineering', 'Electronics & Communication Engineering', 'Computer Science & Engineering', 'Computer Science & AI', 'Other']
@@ -65,7 +67,10 @@ export default function RunFreeSite() {
     }
     window.addEventListener('beforeinstallprompt', captureInstallPrompt)
     supabase.auth.getSession().then(({ data }: { data: { session: Session | null } }) => { setUser(data.session?.user ?? null); if (data.session?.user) void provisionOrganizerAccess(data.session.user).catch(() => setError('Organizer access could not be verified. Please sign out and sign in again.')); setAuthReady(true) })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event: string, session: Session | null) => setUser(session?.user ?? null))
+    const { data: listener } = supabase.auth.onAuthStateChange((event: string, session: Session | null) => {
+      setUser(session?.user ?? null)
+      if (event === 'PASSWORD_RECOVERY') window.dispatchEvent(new Event('run-free:password-recovery'))
+    })
     return () => {
       listener.subscription.unsubscribe()
       window.removeEventListener('beforeinstallprompt', captureInstallPrompt)
@@ -106,7 +111,6 @@ export default function RunFreeSite() {
         if (organizerMode && email !== 'ananthuk012@gmail.com') throw new Error('Use the designated organizer email to sign in.')
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password })
         if (authError) throw authError
-        setUser(data.user)
         const hasOrganizerAccess = await provisionOrganizerAccess(data.user)
         setMessage(hasOrganizerAccess ? 'Organizer access is ready. The participant list and announcement tools are available below.' : 'Welcome back. You are signed in.')
       } else {
@@ -136,7 +140,7 @@ export default function RunFreeSite() {
           },
         })
         if (authError) throw authError
-        if (data.session) { setUser(data.user); setPendingEmail(''); setMessage('You are registered. Welcome to RUN FREE!') }
+        if (data.session) { setPendingEmail(''); setMessage('You are registered. Welcome to RUN FREE!') }
         else { setPendingEmail(email); setMessage('Registration started. Check your email to confirm your account and finish signing in.') }
       }
     } catch (issue) {
@@ -174,7 +178,7 @@ export default function RunFreeSite() {
     setBusy(false)
   }
 
-  async function signOut() { await supabase.auth.signOut(); setUser(null); setMessage('You have signed out.') }
+  async function signOut() { await supabase.auth.signOut(); setMessage('You have signed out.') }
   const greeting = useMemo(() => runnerProfile?.full_name?.split(' ')[0] ?? 'Runner', [runnerProfile])
 
   return (
@@ -182,7 +186,7 @@ export default function RunFreeSite() {
       <header className="site-header">
         <a className="brand-lockup" href="#home" aria-label="Run Free home"><img className="brand-mark" src="/nss-logo.png" alt="National Service Scheme emblem" /><span>NSS UNIT 180 <i>·</i> MBCCET</span></a>
         <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#why">Why we run</a><a href="#route">The route</a><a href="#day">The day</a><a href="#prizes">Prizes</a><a href="#sponsor">Sponsor</a><a href="#contact">Contact</a></nav>
-        <div className="header-actions">{installPrompt && <button className="install-app" type="button" onClick={installApp}>Install app <span>↓</span></button>}<a className="nav-register" href="#register">Register <span>↗</span></a></div>
+        <div className="header-actions">{installPrompt && <button className="install-app" type="button" onClick={installApp}>Install app <span>↓</span></button>}{user ? <details className="account-menu"><summary aria-label="Account menu">{user.email?.trim().charAt(0).toUpperCase() || 'R'}</summary><div><span>{user.email}</span><button type="button" onClick={signOut}>Log out</button></div></details> : <button className="account-login" type="button" onClick={() => window.dispatchEvent(new Event('run-free:open-auth'))}>Log in</button>}<a className="nav-register" href="#register">Register <span>↗</span></a></div>
       </header>
 
       <section className="hero" id="home">
@@ -193,6 +197,8 @@ export default function RunFreeSite() {
           <p className="eyebrow hero-eyebrow">MAR BASELIOS CHRISTIAN COLLEGE · IN ASSOCIATION WITH TOOFAN COMMANDOS</p>
           <h1 className="hero-title"><img src="/run-free-hero-lockup.png" alt="Run Free — Marathon Against Substance Abuse" className="hero-lockup" /></h1>
           <p className="hero-tagline">One community. One route. A brighter tomorrow.</p>
+          <RunFreeCountdown />
+          <RunFreeAccount user={user} />
           <div className="hero-actions"><a className="button button-dark" href="#register">Join the run <span>↗</span></a><a className="button button-light" href="#route">Explore the route</a></div>
           <div className="hero-stats"><div><strong>12 JAN</strong><span>2027 · 2:30 PM flag-off</span></div><div><strong>5<span className="stat-unit">KM</span></strong><span>Kuttikkanam to MBCCET</span></div></div>
         </div>
